@@ -33,7 +33,8 @@
     background: #8b3a3a;
     color: white;
   }
-  hr { border: none; border-top: 1px solid #ddd; margin: 48px 0; }
+  section { display: none; }
+  section.active { display: block; }
   a { color: #8b3a3a; }
   ul { padding-left: 20px; }
 </style>
@@ -43,8 +44,8 @@
 <h1>LineSight</h1>
 <div class="meta">Son güncelleme / Last updated: 27 Nisan 2026</div>
 <div class="lang-switch">
-  <a href="#tr" class="active">Türkçe</a>
-  <a href="#en">English</a>
+  <a href="#tr" data-lang="tr">Türkçe</a>
+  <a href="#en" data-lang="en">English</a>
 </div>
 
 <!-- ============================================================
@@ -129,8 +130,6 @@ Sorularınız için: <a href="mailto:ahmetyikar@hotmail.com.tr">ahmetyikar@hotma
 </p>
 
 </section>
-
-<hr>
 
 <!-- ============================================================
      ENGLISH
@@ -217,6 +216,41 @@ For questions: <a href="mailto:ahmetyikar@hotmail.com.tr">ahmetyikar@hotmail.com
 </p>
 
 </section>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('.lang-switch a');
+    var sections = { tr: document.getElementById('tr'), en: document.getElementById('en') };
+
+    function setLang(lang) {
+      if (!sections[lang]) lang = 'tr';
+      Object.keys(sections).forEach(function (k) {
+        sections[k].classList.toggle('active', k === lang);
+      });
+      buttons.forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+      document.documentElement.lang = lang;
+    }
+
+    function initialLang() {
+      var hash = (location.hash || '').replace('#', '');
+      if (sections[hash]) return hash;
+      return (navigator.language || 'tr').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en';
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var lang = btn.dataset.lang;
+        history.replaceState(null, '', '#' + lang);
+        setLang(lang);
+      });
+    });
+
+    setLang(initialLang());
+  })();
+</script>
 
 </body>
 </html>
